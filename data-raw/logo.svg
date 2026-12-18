@@ -580,6 +580,19 @@
        y="-86.59"
        x="-114.14" />
   </g>
+  <!-- The spotlight is clipped to the outer edge of the hexagon (incl. its border) -->
+  <defs
+     id="defsHexOutline">
+    <clipPath
+       id="hexOutline">
+      <path
+         id="pathHexOutline"
+         d="M0.225,36.810 L0.225,107.330 A0.855,0.855 0 0 0 0.652,108.070 L61.722,143.330 A0.855,0.855 0 0 0 62.578,143.330 L123.648,108.070 A0.855,0.855 0 0 0 124.075,107.330 L124.075,36.810 A0.855,0.855 0 0 0 123.648,36.070 L62.578,0.810 A0.855,0.855 0 0 0 61.722,0.810 L0.652,36.070 A0.855,0.855 0 0 0 0.225,36.810 Z" />
+    </clipPath>
+  </defs>
+  <g
+     id="gSpotlight"
+     clip-path="url(#hexOutline)">
   <g
      id="g2434"
      clip-path="url(#cpMC4wMHwxMjQuNDR8MC4wMHwxMDAuOTY=)">
@@ -3367,6 +3380,7 @@
        id="polygon2432"
        style="fill:none;stroke:none;stroke-width:0.75"
        points="67.68,-60.01 70.21,-61.47 72.75,-60.01 72.75,-57.09 70.21,-55.62 67.68,-57.09 " />
+  </g>
   </g>
   <g
      id="g2436"
