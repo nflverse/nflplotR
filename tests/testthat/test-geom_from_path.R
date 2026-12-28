@@ -10,11 +10,12 @@ test_that("geom from path works", {
   library(ggplot2)
 
   # create x-y-coordinates of a pentagon and add nflverse logo urls
+  # The url is pinned to a commit, so logo updates don't break the snapshot
   df <- data.frame(
     a = sin(2 * pi * (0) / 5),
     b = cos(2 * pi * (0) / 5),
     url = c(
-      "https://github.com/nflverse/nflseedR/raw/master/man/figures/logo.png"
+      "https://github.com/nflverse/nflseedR/raw/edf613f9a9d7e744d3528ad89933029ed9a150e0/man/figures/logo.png"
     )
   )
 
