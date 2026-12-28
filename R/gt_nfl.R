@@ -676,29 +676,29 @@ gt_pct_bar <- function(
     )
   }
 
-  out <- gt::text_transform(
-    data = gt_tbl,
-    locations = gt::cells_body(columns = {{ col_value }}, rows = {{ rows }}),
-    fn = function(x) {
-      if (value_position == "inline") {
-        paste0(
-          span_tag(background_style),
-          # attr adds a title attribute which triggers a tooltip
-          # showing the fill percentage of the bar
-          span_tag(fill_style, attr = paste0(" title = ", pct, "%")),
-          span_tag(text_style, value = x)
-        )
-      } else if (value_position == "above") {
-        paste0(
-          span_tag(text_style, value = x),
-          span_tag(background_style),
-          # attr adds a title attribute which triggers a tooltip
-          # showing the fill percentage of the bar
-          span_tag(fill_style, attr = paste0(" title = ", pct, "%"))
-        )
-      }
-    }
-  )
+  # gt sorts rows (row groups, row order) before it applies text transforms, and
+  # the order can still change after this function. So we can't rely on the order
+  # of the values in a transform over all rows. Instead, we apply one transform
+  # per row, which ties each bar to its row number in the underlying data.
+  row_numbers <- pct_bar_row_numbers(gt_tbl, rows = {{ rows }})
+  out <- gt_tbl
+  for (i in seq_along(row_numbers)) {
+    out <- gt::text_transform(
+      data = out,
+      locations = gt::cells_body(
+        columns = {{ col_value }},
+        # inject the number, so it can't be masked by columns of the table
+        rows = !!row_numbers[[i]]
+      ),
+      fn = pct_bar_transformer(
+        pct = pct[[i]],
+        background_style = style_props_at(background_style, i),
+        fill_style = style_props_at(fill_style, i),
+        text_style = style_props_at(text_style, i),
+        value_position = value_position
+      )
+    )
+  }
 
   # Hide percentage column if user wants to
   if (isTRUE(hide_col_pct)) {
@@ -706,6 +706,53 @@ gt_pct_bar <- function(
   }
 
   out
+}
+
+# Row numbers (in the underlying data) of the rows selected by `rows`, in the
+# same order in which gt::extract_cells() returns the cells of these rows
+pct_bar_row_numbers <- function(gt_tbl, rows) {
+  n_rows <- nrow(gt_tbl[["_data"]])
+  if (n_rows == 0) {
+    return(integer())
+  }
+  gt_tbl <- gt::cols_add(gt_tbl, .nflplotR_row = !!seq_len(n_rows))
+  as.integer(gt::extract_cells(
+    data = gt_tbl,
+    columns = ".nflplotR_row",
+    rows = {{ rows }}
+  ))
+}
+
+# Style properties can be vectors with one value per row. Get those of row i
+style_props_at <- function(style_props, i) {
+  lapply(style_props, function(x) x[[(i - 1L) %% length(x) + 1L]])
+}
+
+# Create the function that adds the percent bar to the value of one cell
+pct_bar_transformer <- function(
+  pct,
+  background_style,
+  fill_style,
+  text_style,
+  value_position
+) {
+  # attr adds a title attribute which triggers a tooltip
+  # showing the fill percentage of the bar
+  bar <- paste0(
+    span_tag(background_style),
+    span_tag(fill_style, attr = paste0(" title = ", pct, "%"))
+  )
+  # This is called in a loop, so avoid lazy evaluation in the returned function
+  force(text_style)
+  force(value_position)
+  function(x) {
+    value <- span_tag(text_style, value = x)
+    if (value_position == "inline") {
+      paste0(bar, value)
+    } else {
+      paste0(value, bar)
+    }
+  }
 }
 
 # Calculate color contrast ratios and return the color that yields the best

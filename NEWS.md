@@ -2,6 +2,7 @@
 
 * Team logos and wordmarks in gt tables are now embedded in a smaller size, which makes rendered tables much lighter and faster to build. (#105)
 * Player headshots in gt tables now come with alt text naming the player. (#105)
+* `gt_pct_bar()` now shows the correct bars when rows are grouped or reordered. Previously, bars could end up in the wrong rows. (#110)
 
 # nflplotR 1.7.2
 

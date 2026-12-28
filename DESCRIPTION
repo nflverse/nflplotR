@@ -17,7 +17,7 @@ Imports:
     ggpath (>= 1.1.2),
     ggplot2 (>= 4.0.0),
     grid,
-    gt (>= 0.8.0),
+    gt (>= 0.10.0),
     lifecycle,
     magick (>= 2.7.3),
     memoise (>= 2.0.0),
