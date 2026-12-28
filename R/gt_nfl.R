@@ -124,12 +124,13 @@ gt_nfl_cols_label <- function(
     height <- paste0(height, "px")
   }
 
+  # gt calls fn once per label. Load the map only on the first use.
+  delayedAssign("headshots", load_headshots())
   gt::cols_label_with(
     data = gt_object,
     columns = {{ columns }},
     fn = function(x) {
       if (type == "headshot") {
-        headshots <- load_headshots()
         idx <- match(x, headshots$gsis_id)
         image_url <- headshots$headshot_nfl[idx]
         out <- headshot_img_tag(image_url, headshots$headshot_name[idx], height)
