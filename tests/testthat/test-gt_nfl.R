@@ -35,3 +35,54 @@ test_that("gt_pct_bar works", {
 
   expect_snapshot(tbl)
 })
+
+test_that("gt_pct_bar keeps bars in their rows if the row order changes", {
+  # tooltip percentages in display order, names are the printed values
+  displayed_bars <- function(tbl) {
+    html <- gt::as_raw_html(tbl, inline_css = FALSE)
+    pattern <- "title = ([0-9.]+)%[^>]*><span[^>]*>([0-9]+)</span>"
+    bars <- regmatches(html, gregexpr(pattern, html))[[1]]
+    stats::setNames(
+      as.numeric(sub(pattern, "\\1", bars)),
+      sub(pattern, "\\2", bars)
+    )
+  }
+  # `i` and `row_numbers` make sure that columns don't mask internal variables
+  df <- data.frame(
+    team = c("KC", "BUF", "KC"),
+    val = 1:3,
+    pct = c(10, 20, 90),
+    i = 1,
+    row_numbers = 1
+  )
+  grouped <- gt::gt(df, groupname_col = "team")
+
+  tbl <- gt_pct_bar(grouped, "val", "pct")
+  expect_equal(displayed_bars(tbl), c("1" = 10, "3" = 90, "2" = 20))
+
+  # reordering after the bars were added
+  expect_equal(
+    displayed_bars(gt::row_group_order(tbl, c("BUF", "KC"))),
+    c("2" = 20, "1" = 10, "3" = 90)
+  )
+  expect_equal(
+    gt::gt(df) |>
+      gt_pct_bar("val", "pct") |>
+      gt::tab_row_group("last row", rows = 3) |>
+      displayed_bars(),
+    c("3" = 90, "1" = 10, "2" = 20)
+  )
+
+  # subset of rows
+  expect_equal(
+    displayed_bars(gt_pct_bar(grouped, "val", "pct", rows = val > 1)),
+    c("3" = 90, "2" = 20)
+  )
+
+  # style properties with one value per row
+  html <- grouped |>
+    gt_pct_bar("val", "pct", value_padding_left = c("1px", "2px", "3px")) |>
+    gt::as_raw_html(inline_css = FALSE)
+  paddings <- regmatches(html, gregexpr("padding-left: ?[123]px", html))[[1]]
+  expect_equal(gsub("[^0-9]", "", paddings), c("1", "3", "2"))
+})
